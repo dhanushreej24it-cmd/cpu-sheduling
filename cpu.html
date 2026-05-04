@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CPU Scheduling Simulator</title>
+
+<style>
+
+/* ===== GLOBAL ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: #fff;
+}
+
+/* ===== HEADER ===== */
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+}
+
+/* ===== NAVBAR ===== */
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px;
+}
+
+nav button {
+    padding: 10px 20px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(45deg, #38bdf8, #6366f1);
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+nav button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #38bdf8;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+    padding: 20px;
+}
+
+/* ===== CARD ===== */
+.card {
+    max-width: 800px;
+    margin: auto;
+    background: rgba(255,255,255,0.08);
+    border-radius: 15px;
+    padding: 25px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 20px rgba(0,0,0,0.4);
+}
+
+/* ===== INPUT ===== */
+input {
+    padding: 10px;
+    margin: 8px;
+    border-radius: 8px;
+    border: none;
+    width: 180px;
+}
+
+/* ===== BUTTON ===== */
+button.action {
+    background: linear-gradient(45deg, #22c55e, #16a34a);
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+button.action:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px #22c55e;
+}
+
+/* ===== TABLE ===== */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+.table th {
+    background: #38bdf8;
+    color: black;
+    padding: 10px;
+}
+
+.table td {
+    padding: 10px;
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+}
+
+.table tr:hover td {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ===== SECTION ===== */
+.section {
+    display: none;
+}
+
+.active {
+    display: block;
+}
+
+/* ===== TEXT ===== */
+h2 {
+    color: #38bdf8;
+}
+
+p {
+    color: #cbd5f5;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>🚀 CPU Scheduling Simulator</header>
+
+<nav>
+<button onclick="showSection('home')">Home</button>
+<button onclick="showSection('fcfs')">FCFS</button>
+<button onclick="showSection('sjf')">SJF</button>
+<button onclick="showSection('priority')">Priority</button>
+<button onclick="showSection('rr')">Round Robin</button>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="section active">
+<div class="card">
+<h2>Welcome</h2>
+<p>This simulator demonstrates CPU Scheduling Algorithms:</p>
+<ul>
+<li>FCFS (First Come First Serve)</li>
+<li>SJF (Shortest Job First)</li>
+<li>Priority Scheduling</li>
+<li>Round Robin</li>
+</ul>
+</div>
+</div>
+
+<!-- FCFS -->
+<div id="fcfs" class="section">
+<div class="card">
+<h2>FCFS</h2>
+<p>Executes processes in arrival order.</p>
+<input type="number" id="fcfs_n" placeholder="No. of Processes">
+<button class="action" onclick="fcfs()">Run</button>
+<div id="fcfs_result"></div>
+</div>
+</div>
+
+<!-- SJF -->
+<div id="sjf" class="section">
+<div class="card">
+<h2>SJF</h2>
+<p>Shortest burst time executes first.</p>
+<input type="number" id="sjf_n" placeholder="No. of Processes">
+<button class="action" onclick="sjf()">Run</button>
+<div id="sjf_result"></div>
+</div>
+</div>
+
+<!-- PRIORITY -->
+<div id="priority" class="section">
+<div class="card">
+<h2>Priority</h2>
+<p>Higher priority executes first.</p>
+<input type="number" id="p_n" placeholder="No. of Processes">
+<button class="action" onclick="priority()">Run</button>
+<div id="p_result"></div>
+</div>
+</div>
+
+<!-- ROUND ROBIN -->
+<div id="rr" class="section">
+<div class="card">
+<h2>Round Robin</h2>
+<p>Each process gets fixed time slice.</p>
+<input type="number" id="rr_n" placeholder="No. of Processes">
+<input type="number" id="quantum" placeholder="Time Quantum">
+<button class="action" onclick="rr()">Run</button>
+<div id="rr_result"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+/* SAME LOGIC (UNCHANGED) */
+
+function fcfs() {
+    let n = fcfs_n.value;
+    let bt=[], wt=[0], tat=[];
+    for(let i=0;i<n;i++) bt[i]=+prompt("BT P"+(i+1));
+    for(let i=1;i<n;i++) wt[i]=bt[i-1]+wt[i-1];
+    for(let i=0;i<n;i++) tat[i]=bt[i]+wt[i];
+    display("fcfs_result",n,bt,wt,tat);
+}
+
+function sjf() {
+    let n = sjf_n.value;
+    let bt=[];
+    for(let i=0;i<n;i++) bt[i]=+prompt("BT P"+(i+1));
+    bt.sort((a,b)=>a-b);
+    let wt=[0], tat=[];
+    for(let i=1;i<n;i++) wt[i]=bt[i-1]+wt[i-1];
+    for(let i=0;i<n;i++) tat[i]=bt[i]+wt[i];
+    display("sjf_result",n,bt,wt,tat);
+}
+
+function priority() {
+    let n = p_n.value;
+    let p=[];
+    for(let i=0;i<n;i++){
+        let bt=+prompt("BT P"+(i+1));
+        let pr=+prompt("Priority P"+(i+1));
+        p.push({bt,pr});
+    }
+    p.sort((a,b)=>a.pr-b.pr);
+    let wt=[0], tat=[];
+    for(let i=1;i<n;i++) wt[i]=p[i-1].bt+wt[i-1];
+    for(let i=0;i<n;i++) tat[i]=p[i].bt+wt[i];
+    display("p_result",n,p.map(x=>x.bt),wt,tat);
+}
+
+function rr() {
+    let n=rr_n.value, q=quantum.value;
+    let bt=[], rem=[], wt=Array(n).fill(0), tat=[];
+    for(let i=0;i<n;i++){bt[i]=+prompt("BT P"+(i+1)); rem[i]=bt[i];}
+    let t=0;
+    while(true){
+        let done=true;
+        for(let i=0;i<n;i++){
+            if(rem[i]>0){
+                done=false;
+                if(rem[i]>q){t+=+q; rem[i]-=q;}
+                else{t+=rem[i]; wt[i]=t-bt[i]; rem[i]=0;}
+            }
+        }
+        if(done) break;
+    }
+    for(let i=0;i<n;i++) tat[i]=bt[i]+wt[i];
+    display("rr_result",n,bt,wt,tat);
+}
+
+function display(id,n,bt,wt,tat){
+    let html="<table class='table'><tr><th>P</th><th>BT</th><th>WT</th><th>TAT</th></tr>";
+    let tw=0,tt=0;
+    for(let i=0;i<n;i++){
+        html+=`<tr><td>P${i+1}</td><td>${bt[i]}</td><td>${wt[i]}</td><td>${tat[i]}</td></tr>`;
+        tw+=wt[i]; tt+=tat[i];
+    }
+    html+="</table>";
+    html+=`<p>Average WT: ${(tw/n).toFixed(2)}</p>`;
+    html+=`<p>Average TAT: ${(tt/n).toFixed(2)}</p>`;
+    document.getElementById(id).innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>
